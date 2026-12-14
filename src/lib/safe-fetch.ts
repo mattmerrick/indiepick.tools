@@ -59,7 +59,7 @@ export async function fetchPage(
         redirect: "manual",
         signal,
         headers: {
-          "user-agent": "IndiePickBot/1.0 (+https://indiepick.tools/llms.txt)",
+          "user-agent": "EightToolsBot/1.0 (+https://eight.tools/llms.txt)",
           accept: "text/html,application/xhtml+xml",
         },
       });

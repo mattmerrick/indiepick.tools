@@ -8,7 +8,7 @@ export default function NotFound() {
         The listing may have been removed, or it&apos;s still waiting for review.
       </p>
       <Link href="/" className="btn btn-primary">
-        See recent launches
+        See today&apos;s battle
       </Link>
     </div>
   );

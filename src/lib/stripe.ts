@@ -16,7 +16,7 @@ export function stripe(): Stripe {
 
 function configuredCents() {
   const cents = Number(process.env.UPGRADE_PRICE_CENTS);
-  return Number.isInteger(cents) && cents >= 50 ? cents : 1500;
+  return Number.isInteger(cents) && cents >= 50 ? cents : 800;
 }
 
 const format = (cents: number, currency: string) =>
@@ -75,7 +75,7 @@ export async function createUpgradeCheckout(listing: CheckoutListing): Promise<s
               unit_amount: configuredCents(),
               product_data: {
                 name: `${SITE_NAME} upgrade: ${listing.name}`,
-                description: "One-time. Front of the line for review and daily launch, dofollow link, no backlink needed.",
+                description: "One-time. Front of the line for review and daily battle, dofollow link, no backlink needed.",
               },
             },
           },

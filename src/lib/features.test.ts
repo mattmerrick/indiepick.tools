@@ -36,8 +36,8 @@ test("an issue is dated Monday and covers the week before", () => {
 test("the weekly email escapes listing text and can be unsubscribed from", () => {
   const { html, text } = renderWeekly(
     [{ slug: "a", name: "<img src=x>", tagline: "A & B", upvotes: 1 }],
-    "https://indiepick.tools",
-    "https://indiepick.tools/unsubscribe?token=t",
+    "https://eight.tools",
+    "https://eight.tools/unsubscribe?token=t",
     "1 Main St",
   );
   assert.ok(!html.includes("<img"));

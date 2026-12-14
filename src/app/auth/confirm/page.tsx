@@ -27,7 +27,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Sear
 
   return (
     <form action={confirm} className="mx-auto max-w-sm pt-16">
-      <h1 className="text-3xl font-extrabold tracking-tight">Sign in to IndiePick</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Sign in to eight.tools</h1>
       <p className="text-muted mt-3 mb-6">
         {weekly ? "This also confirms your weekly email. You can stop it at any time." : "One click and you're in."}
       </p>

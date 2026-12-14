@@ -1,4 +1,4 @@
--- IndiePick schema.
+-- eight.tools schema.
 --
 -- All access goes through the Next.js server with the Supabase secret
 -- (service-role) key. Row Level Security is on with no policies, so the public
@@ -156,7 +156,7 @@ begin
   end if;
 
   -- One caller at a time, so simultaneous visits can't overfill the day.
-  perform pg_advisory_xact_lock(hashtext('indiepick.fill_daily_launch'));
+  perform pg_advisory_xact_lock(hashtext('eight.fill_daily_launch'));
 
   select count(*) into v_used from public.submissions
   where status = 'approved' and launch_date = v_today;
@@ -173,22 +173,29 @@ $$;
 
 -- Records one vote per cookie per listing, with a cap per IP so that clearing
 -- cookies doesn't help much while people sharing an office can still vote.
--- outcome: 'counted' | 'duplicate' | 'ip_cap' | 'not_found'
+-- Voting is open only on the launch day, so every tool gets the same 24 hours.
+-- outcome: 'counted' | 'duplicate' | 'ip_cap' | 'closed' | 'not_found'
 create function public.cast_upvote(p_slug text, p_voter_id uuid, p_ip_hash text, p_ip_cap integer)
 returns table (outcome text, total integer)
 language plpgsql set search_path = '' as $$
 declare
   v_id    uuid;
   v_total integer;
+  v_day   date;
 begin
   -- The row lock serialises votes on one listing, so the cap can't be raced.
-  select s.id, s.upvotes into v_id, v_total
+  select s.id, s.upvotes, s.launch_date into v_id, v_total, v_day
   from public.submissions s
   where s.slug = p_slug and s.status = 'approved' and s.launch_date is not null
   for update;
 
   if v_id is null then
     return query select 'not_found'::text, 0;
+    return;
+  end if;
+
+  if v_day <> (now() at time zone 'utc')::date then
+    return query select 'closed'::text, v_total;
     return;
   end if;
 

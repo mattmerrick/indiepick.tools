@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { CATEGORIES, LIMITS } from "@/lib/config";
+import { CATEGORIES, DAILY_SLOTS, LIMITS } from "@/lib/config";
 import { BadgeSnippet } from "./badge-snippet";
 
 type Result = {
@@ -222,19 +222,19 @@ export function SubmitForm({
         <legend className="mb-2 font-semibold">Listing type</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <Tier value="free" current={tier} onSelect={setTier} title="Free" price="$0">
-            Up to 10 sites launch a day, so you may wait in line. Link back to us and your listing gets a dofollow link.
-            Without the backlink it&apos;s nofollow.
+            Only {DAILY_SLOTS} tools launch a day, so you may wait in line. Link back to us and your listing gets a
+            dofollow link. Without the backlink it&apos;s nofollow.
           </Tier>
           <Tier
             value="paid"
             current={tier}
             onSelect={setTier}
-            title="Upgrade"
+            title="Skip the line"
             price={`${price} one-time`}
             disabled={!paidAvailable}
           >
             {paidAvailable
-              ? "Launch sooner. You go to the front of the line for review and for the daily launch, with no backlink needed."
+              ? "Launch sooner. You go to the front of the line for review and for the daily battle, with no backlink needed."
               : "Not available right now. You can upgrade later from your listing's page."}
           </Tier>
         </div>
@@ -247,7 +247,7 @@ export function SubmitForm({
               Add this badge to your site
             </h2>
             <p className="text-muted mt-1 mb-3 text-sm">
-              Any link to indiepick.tools in your page&apos;s HTML counts. We check for it when you submit.
+              Any link to eight.tools in your page&apos;s HTML counts. We check for it when you submit.
             </p>
             <BadgeSnippet />
           </div>
@@ -337,7 +337,7 @@ function Tier({
   children: React.ReactNode;
 }) {
   return (
-    <label className="border-field has-checked:border-ink has-checked:bg-pick-wash has-focus-visible:outline-ink flex cursor-pointer gap-3 rounded-lg border p-4 has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+    <label className="border-field has-checked:border-ink has-checked:bg-gold-wash has-focus-visible:outline-ink flex cursor-pointer gap-3 rounded-lg border p-4 has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60">
       <input
         type="radio"
         name="tier"
@@ -362,14 +362,14 @@ function Done({ result, linkSentTo }: { result: Result; linkSentTo: string }) {
     <div role="status" className="space-y-5">
       <h2 className="text-2xl font-bold tracking-tight">Your site is in the review queue</h2>
       {linkSentTo && (
-        <p className="bg-pick-wash rounded-lg px-4 py-3">
+        <p className="bg-gold-wash rounded-lg px-4 py-3">
           We sent a sign-in link to <strong className="wrap-anywhere">{linkSentTo}</strong>. Open it to follow your
           listing. No password needed.
         </p>
       )}
       {result.backlink_verified ? (
         <p>
-          We found your link to IndiePick. Keep it up and your listing gets a dofollow link once it&apos;s approved.
+          We found your link to eight.tools. Keep it up and your listing gets a dofollow link once it&apos;s approved.
         </p>
       ) : (
         <>
@@ -381,7 +381,7 @@ function Done({ result, linkSentTo }: { result: Result; linkSentTo: string }) {
         </>
       )}
       <Link href="/" className="btn btn-quiet">
-        See recent launches
+        See today&apos;s battle
       </Link>
     </div>
   );

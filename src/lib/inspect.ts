@@ -17,7 +17,7 @@ export async function inspectSite(url: string, backlinkUrl: string) {
   let note: string | null = null;
   if (backlinkResult.status === "fulfilled") {
     verified = hasBacklink(backlinkResult.value.html, backlinkResult.value.finalUrl);
-    if (!verified) note = "No link to indiepick.tools in the page's HTML.";
+    if (!verified) note = "No link to eight.tools in the page's HTML.";
   } else {
     note = backlinkResult.reason instanceof Error ? backlinkResult.reason.message : "Check failed.";
   }

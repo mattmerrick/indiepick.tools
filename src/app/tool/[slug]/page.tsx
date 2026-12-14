@@ -8,7 +8,7 @@ import { UpgradeButton } from "@/components/upgrade-button";
 import { UpvoteButton } from "@/components/upvote-button";
 import { categorySlug } from "@/lib/config";
 import { isDbConfigured } from "@/lib/db";
-import { getApprovedListing } from "@/lib/listings";
+import { getApprovedListing, getStanding, utcToday } from "@/lib/listings";
 import { getUpgradePrice, isStripeConfigured } from "@/lib/stripe";
 
 type Props = {
@@ -45,20 +45,22 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZon
 export default async function ToolPage({ params, searchParams }: Props) {
   const listing = await load(params);
   const { payment } = await searchParams;
+  const open = listing.launch_date === utcToday();
+  const { place, of } = await getStanding(listing);
 
   return (
     <article className="mx-auto max-w-3xl pt-8">
       <Link href="/" className="text-muted hover:text-ink text-sm underline underline-offset-4">
-        All launches
+        Today&apos;s battle
       </Link>
 
       {payment === "success" && !listing.is_paid && (
-        <p role="status" className="bg-pick-wash mt-6 rounded-lg px-4 py-3">
+        <p role="status" className="bg-gold-wash mt-6 rounded-lg px-4 py-3">
           Thanks! Once Stripe confirms the payment, the upgrade shows up here. That usually takes less than a minute.
         </p>
       )}
       {payment === "success" && listing.is_paid && (
-        <p role="status" className="bg-pick-wash mt-6 rounded-lg px-4 py-3">
+        <p role="status" className="bg-gold-wash mt-6 rounded-lg px-4 py-3">
           Payment received. This listing now has a dofollow link, and the backlink is optional.
         </p>
       )}
@@ -87,8 +89,17 @@ export default async function ToolPage({ params, searchParams }: Props) {
         <OutboundLink listing={listing} className="btn btn-primary">
           Visit {new URL(listing.url).hostname.replace(/^www\./, "")}
         </OutboundLink>
-        <UpvoteButton slug={listing.slug} name={listing.name} upvotes={listing.upvotes} large />
+        <UpvoteButton slug={listing.slug} name={listing.name} upvotes={listing.upvotes} open={open} large />
       </div>
+      {listing.upvotes > 0 && (
+        <p className="mt-4 font-semibold">
+          {open
+            ? `Number ${place} of ${of} in today's battle. Voting closes at midnight UTC.`
+            : place === 1
+              ? "Won its day."
+              : `Finished number ${place} of ${of} on its day.`}
+        </p>
+      )}
 
       <PreviewImage
         src={listing.og_image_url}

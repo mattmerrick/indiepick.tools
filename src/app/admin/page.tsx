@@ -122,7 +122,7 @@ function Row({ row }: { row: Submission }) {
               row.name
             )}
             {row.priority && (
-              <span className="bg-pick rounded px-1.5 py-0.5 font-sans text-xs font-semibold">Paid Priority</span>
+              <span className="bg-gold rounded px-1.5 py-0.5 font-sans text-xs font-semibold">Paid Priority</span>
             )}
           </h2>
           <p className="wrap-anywhere">{row.tagline}</p>

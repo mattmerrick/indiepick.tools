@@ -8,7 +8,7 @@ import { addDays, issueDate, renderWeekly, type WeeklyTool } from "@/lib/weekly"
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const TOP = 10;
+const TOP = 8;
 const BATCH = 100; // Resend's maximum per call
 
 interface Subscriber {

@@ -34,6 +34,9 @@ export async function POST(request: NextRequest) {
     const { outcome, total } = data as { outcome: string; total: number };
 
     if (outcome === "not_found") return apiError(404, "not_found", "No such listing.");
+    if (outcome === "closed") {
+      return apiError(409, "voting_closed", "Voting on this one has closed.", { upvotes: total });
+    }
     if (outcome === "ip_cap") {
       return apiError(429, "rate_limited", "Your network has already voted for this one.", { upvotes: total });
     }

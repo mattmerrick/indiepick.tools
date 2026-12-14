@@ -82,7 +82,7 @@ export default async function AccountPage() {
       )}
 
       <Link href="/submit" className="btn btn-primary mt-6">
-        Submit a site
+        Submit a tool
       </Link>
 
       <section aria-labelledby="weekly" className="mt-12">

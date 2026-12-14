@@ -17,7 +17,7 @@ export function passwordMatches(attempt: string): boolean {
 
 /** Keyed from the password, so changing ADMIN_PASSWORD signs everyone out. */
 function sign(expires: string): string {
-  return createHmac("sha256", sha256(`indiepick-admin-session:${process.env.ADMIN_PASSWORD}`))
+  return createHmac("sha256", sha256(`eight-admin-session:${process.env.ADMIN_PASSWORD}`))
     .update(expires)
     .digest("base64url");
 }

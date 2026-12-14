@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="48" viewBox="0 0 180 48" role="img" aria-label="Listed on IndiePick">
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="48" viewBox="0 0 180 48" role="img" aria-label="Listed on eight.tools">
   <rect x=".5" y=".5" width="179" height="47" rx="9.500" fill="#fff" stroke="#15181c"/>
-  <path transform="translate(11 10) scale(1.170)" fill="#ffc629" d="M12 22.500c-1.500 0-3-1.500-4.700-4C4.600 14.600 2 10 2 6.600 2 3 6.500 1.500 12 1.500S22 3 22 6.600c0 3.400-2.600 8-5.300 11.900-1.700 2.500-3.200 4-4.700 4Z"/>
+  <g transform="translate(10 10) scale(1.167)"><rect width="24" height="24" rx="6" fill="#d4231a"/><g fill="none" stroke="#ffc629" stroke-width="2.6"><circle cx="12" cy="8.2" r="3.1"/><circle cx="12" cy="15.3" r="4"/></g></g>
   <g fill="#15181c" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
     <text x="50" y="19" font-size="11">Listed on</text>
-    <text x="50" y="37" font-size="18" font-weight="700" textLength="80" lengthAdjust="spacingAndGlyphs">IndiePick</text>
+    <text x="50" y="37" font-size="18" font-weight="700" textLength="80" lengthAdjust="spacingAndGlyphs">eight.tools</text>
   </g>
 </svg>

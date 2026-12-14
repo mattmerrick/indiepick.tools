@@ -7,11 +7,13 @@
   --color-muted: #5a626c;
   --color-line: #dfe2e6;
   --color-field: #868e98;
-  --color-pick: #ffc629;
-  --color-pick-deep: #f2b200;
-  --color-pick-wash: #fff6d9;
+  --color-red: #d4231a;
+  --color-red-deep: #b01a12;
+  --color-gold: #ffc629;
+  --color-gold-deep: #f2b200;
+  --color-gold-wash: #fff6d9;
   --color-good: #17693b;
-  --color-bad: #b3261e;
+  --color-bad: #a3160c;
 
   --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
@@ -44,7 +46,7 @@
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply bg-pick text-ink hover:bg-pick-deep;
+  @apply bg-red hover:bg-red-deep text-white;
 }
 @utility btn-quiet {
   @apply border-line hover:border-ink border bg-white;

@@ -70,14 +70,14 @@ test("treats www, path and protocol variants as one site", () => {
 test("finds real backlinks only", () => {
   const page = "https://acme.com/";
   assert.ok(hasBacklink(BADGE_HTML, page));
-  assert.ok(hasBacklink('<A HREF="//www.indiepick.tools/tool/acme">x</A>', page));
+  assert.ok(hasBacklink('<A HREF="//www.eight.tools/tool/acme">x</A>', page));
   for (const html of [
-    "<p>indiepick.tools</p>",
-    "<!-- <a href='https://indiepick.tools'>x</a> -->",
-    "<a href='https://indiepick.tools.evil.com'>x</a>",
-    "<a href='https://evil.com/?u=https://indiepick.tools'>x</a>",
-    "<a href='/indiepick.tools'>x</a>",
-    "<link href='https://indiepick.tools'>",
+    "<p>eight.tools</p>",
+    "<!-- <a href='https://eight.tools'>x</a> -->",
+    "<a href='https://eight.tools.evil.com'>x</a>",
+    "<a href='https://evil.com/?u=https://eight.tools'>x</a>",
+    "<a href='/eight.tools'>x</a>",
+    "<link href='https://eight.tools'>",
   ]) {
     assert.equal(hasBacklink(html, page), false, html);
   }

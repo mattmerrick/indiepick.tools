@@ -7,7 +7,7 @@ export const isAiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
 let client: Anthropic | undefined;
 
-const SYSTEM = `You write listings for IndiePick, a directory of indie websites, apps and tools. You get the text of a product's page and return its listing.
+const SYSTEM = `You write listings for eight.tools, a directory of indie websites, apps and tools. You get the text of a product's page and return its listing.
 
 - name: the product's name only, without a slogan. At most ${LIMITS.name} characters.
 - tagline: one plain sentence fragment on what it does. At most ${LIMITS.tagline} characters.

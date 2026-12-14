@@ -1,12 +1,12 @@
-# IndiePick
+# eight.tools
 
-A curated launchpad directory for indie websites, apps and tools, built for [indiepick.tools](https://indiepick.tools). People submit through a form, and AI assistants submit through one JSON request. Every listing waits for approval in an admin panel.
+Eight new indie websites, apps and tools go head to head every day, and visitors pick the winner. Built for [eight.tools](https://eight.tools). People submit through a form, and AI assistants submit through one JSON request. Every listing waits for approval in an admin panel.
 
 Next.js (App Router), TypeScript, Tailwind CSS, Supabase Postgres, Stripe Checkout.
 
 | Path | What it is |
 | --- | --- |
-| `/` | Today's launches, featured, earlier launches, category filter, search |
+| `/` | Today's battle, last winner, featured, earlier launches, category filter, search |
 | `/tool/[slug]` | A listing, with its upvote, Visit and upgrade buttons |
 | `/submit` | Submission form |
 | `POST /api/submit` | Submission API for bots (`GET` returns the schema) |
@@ -53,7 +53,7 @@ Start in test mode (a sandbox) and repeat with live keys when you launch.
 
 1. Copy your secret key into `STRIPE_SECRET_KEY`.
 2. Choose how to set the price:
-   - `UPGRADE_PRICE_CENTS=1500` charges $15. Nothing to create in Stripe.
+   - `UPGRADE_PRICE_CENTS=800` charges $8. Nothing to create in Stripe.
    - Or create a product with a **one-time** price and put its `price_...` ID in `STRIPE_PRICE_ID`. The site shows the amount from Stripe. This wins if both are set.
 3. To test webhooks locally, use the [Stripe CLI](https://docs.stripe.com/stripe-cli):
 
@@ -64,7 +64,7 @@ Start in test mode (a sandbox) and repeat with live keys when you launch.
 
    Put the `whsec_...` value it prints into `STRIPE_WEBHOOK_SECRET` and restart `npm run dev`. Pay with card `4242 4242 4242 4242`, any future date and any CVC.
 4. For production, add a webhook endpoint in the Stripe dashboard after you deploy:
-   - URL: `https://indiepick.tools/api/webhooks/stripe`
+   - URL: `https://eight.tools/api/webhooks/stripe`
    - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`
    - Copy its signing secret into `STRIPE_WEBHOOK_SECRET` on Vercel and redeploy.
 
@@ -77,7 +77,7 @@ Refunds are manual. Refund in Stripe, then turn Dofollow off in `/admin` if the 
 All optional. The site hides what isn't configured.
 
 1. **Autofill.** Put a [Claude API key](https://platform.claude.com) in `ANTHROPIC_API_KEY`. Without it, autofill reads the page's title and description and leaves the category to the person. At most 200 AI fills a day run across all visitors, set by `AI_PER_DAY` in [`autofill/route.ts`](src/app/api/autofill/route.ts). The default model is `claude-opus-5-5`; set `AUTOFILL_MODEL=claude-haiku-5-5` to pay far less.
-2. **Email.** Create a [Resend](https://resend.com) account, verify `indiepick.tools` with the DNS records it shows, and set `RESEND_API_KEY` and `EMAIL_FROM`. Accounts use Supabase Auth, but the app sends the link itself, so there is no email template or redirect URL to set up in Supabase. Email sign-ups must be allowed there, which is the default.
+2. **Email.** Create a [Resend](https://resend.com) account, verify `eight.tools` with the DNS records it shows, and set `RESEND_API_KEY` and `EMAIL_FROM`. Accounts use Supabase Auth, but the app sends the link itself, so there is no email template or redirect URL to set up in Supabase. Email sign-ups must be allowed there, which is the default.
 3. **Weekly email.** Set `CRON_SECRET` and `POSTAL_ADDRESS`. [`vercel.json`](vercel.json) runs the job daily at about 14:00 UTC. To test it:
 
    ```bash
@@ -88,19 +88,19 @@ All optional. The site hides what isn't configured.
 
 1. Push this repository to GitHub.
 2. At [vercel.com/new](https://vercel.com/new), import it. The defaults are right.
-3. Add every variable from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://indiepick.tools`. This one is baked in at build time, so redeploy if you change it.
+3. Add every variable from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://eight.tools`. This one is baked in at build time, so redeploy if you change it.
 4. Deploy.
 
-### Connect indiepick.tools
+### Connect eight.tools
 
-1. In the Vercel project, open **Settings > Domains** and add `indiepick.tools` and `www.indiepick.tools`. Keep `indiepick.tools` as the main one and redirect `www` to it.
+1. In the Vercel project, open **Settings > Domains** and add `eight.tools` and `www.eight.tools`. Keep `eight.tools` as the main one and redirect `www` to it.
 2. At your domain registrar, add the DNS records Vercel shows you (an A record for the root, a CNAME for `www`).
 3. Wait for both to show as valid. HTTPS is set up for you.
 
 ### After the first deploy
 
-- `https://indiepick.tools/llms.txt` loads and shows the right price.
-- `https://indiepick.tools/badge.svg` loads. Other sites embed it.
+- `https://eight.tools/llms.txt` loads and shows the right price.
+- `https://eight.tools/badge.svg` loads. Other sites embed it.
 - Submit a site, approve it, and see it on the homepage.
 - Make one real payment, confirm the listing turns **Paid** in `/admin`, and refund it.
 
@@ -116,12 +116,12 @@ All optional. The site hides what isn't configured.
 ## How it behaves
 
 - **Accounts.** Nobody needs one to submit. After a web submission we email a sign-in link, and whoever opens it sees every listing with that contact email. API submissions send no email; those owners sign in at `/login`.
-- **Weekly email** goes only to people who ticked the box or subscribed, and then opened the link. Each issue has the ten most upvoted launches of the week before.
+- **Weekly email** goes only to people who ticked the box or subscribed, and then opened the link. Each issue has the eight most upvoted launches of the week before.
 
 - **Link rules.** [`outbound-link.tsx`](src/components/outbound-link.tsx) decides `rel` from `is_dofollow`. Payment turns it on. Approving a free listing checks its backlink and turns it on only if the link is there. **Re-check Backlink** turns it off if the link has gone (or the page can't be reached) and back on when it returns. An admin can override it with the Dofollow button.
 - **Backlinks are not re-checked on a schedule.** Use Re-check Backlink now and then.
 - **Search risk.** Google's spam policies cover both paid dofollow links and excessive link exchanges, so either tier can affect rankings for both sites.
-- **Daily launch.** Up to ten approved sites go live per UTC day, ranked by upvotes. Paid sites go first, then the earliest approved. If today has room, an approved site launches at once; otherwise it waits. The first homepage visit after midnight UTC launches the next ones. Change the number with `DAILY_SLOTS` in [`config.ts`](src/lib/config.ts).
+- **Daily battle.** Up to eight approved tools go live per UTC day, ranked by upvotes. Votes count only on the launch day, so each tool gets the same 24 hours. The top one shows as the last winner on the homepage. Paid sites go first, then the earliest approved. If today has room, an approved site launches at once; otherwise it waits. The first homepage visit after midnight UTC launches the next ones. Change the number with `DAILY_SLOTS` in [`config.ts`](src/lib/config.ts).
 - **Featured** shows up to three listings you mark Featured, once their launch day is over.
 - **Payment** sets `is_paid`, `is_dofollow` and `priority`. It never approves or features a listing.
 - **Unpaid upgrades.** If someone picks the paid tier and leaves checkout, the row stays in Pending as "Chose paid, not paid yet". Submitting the same URL with the paid tier again goes back to checkout.

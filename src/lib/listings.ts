@@ -67,3 +67,28 @@ export const getApprovedListing = cache(async (slug: string): Promise<PublicList
   if (error) throw new Error(error.message);
   return data as PublicListing | null;
 });
+
+/** The most upvoted tool of the last finished day. Null until a day ends with votes. */
+export async function getLastWinner(): Promise<PublicListing | null> {
+  const { data, error } = await live()
+    .lt("launch_date", utcToday())
+    .gt("upvotes", 0)
+    .order("launch_date", { ascending: false })
+    .order("upvotes", { ascending: false })
+    .order("id")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data as PublicListing | null;
+}
+
+/** Where a tool stands among that day's launches. Equal votes share a place. */
+export async function getStanding(listing: PublicListing): Promise<{ place: number; of: number }> {
+  const { data, error } = await db()
+    .from("submissions")
+    .select("upvotes")
+    .eq("status", "approved")
+    .eq("launch_date", listing.launch_date!);
+  if (error) throw new Error(error.message);
+  return { place: 1 + data.filter((row) => row.upvotes > listing.upvotes).length, of: data.length };
+}

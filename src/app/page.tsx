@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmailForm } from "@/components/email-form";
-import { LaunchRow, PickCard } from "@/components/listings";
+import { Countdown } from "@/components/countdown";
+import { BattleCard, FeaturedCard, LastWinner, LaunchRow, OpenSpot } from "@/components/listings";
 import { CATEGORIES, DAILY_SLOTS, categorySlug, parseCategory } from "@/lib/config";
 import { isDbConfigured } from "@/lib/db";
 import { isEmailConfigured } from "@/lib/email";
-import { fillDailyLaunch, getFeatured, getLaunches, getTodaysLaunches, utcToday } from "@/lib/listings";
+import { fillDailyLaunch, getFeatured, getLastWinner, getLaunches, getTodaysLaunches, utcToday } from "@/lib/listings";
 import type { PublicListing } from "@/lib/types";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -65,34 +66,96 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
   const showToday = isDbConfigured() && !isFiltered && page === 1;
 
   if (isDbConfigured()) await fillDailyLaunch();
-  const [today, featured, launches] = isDbConfigured()
+  const [today, winner, featured, launches] = isDbConfigured()
     ? await Promise.all([
         showToday ? getTodaysLaunches() : [],
+        showToday ? getLastWinner() : null,
         showToday ? getFeatured() : [],
         // Unfiltered, today's launches have their own section.
         getLaunches({ ...filters, before: isFiltered ? undefined : utcToday() }),
       ])
-    : [[], [], { listings: [], hasMore: false }];
-  const slotsLeft = DAILY_SLOTS - today.length;
+    : [[], null, [], { listings: [], hasMore: false }];
+  const showBoard = !isFiltered && page === 1;
 
   return (
     <>
-      <section className="flex flex-col items-start gap-6 pt-12 pb-10 sm:pt-16 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
-            Good software from small teams
+      {showBoard && (
+        <section className="bg-red pt-12 pb-10 text-white shadow-[0_0_0_100vmax_var(--color-red)] [clip-path:inset(0_-100vmax)] sm:pt-16">
+          <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">
+            <span className="text-gold">{DAILY_SLOTS}</span> tools. <span className="text-gold">24</span> hours.{" "}
+            <span className="whitespace-nowrap">
+              <span className="text-gold">1</span> winner.
+            </span>
           </h1>
-          <p className="text-muted mt-4 max-w-xl text-lg">
-            Up to {DAILY_SLOTS} indie websites, apps and tools launch here each day. Upvote your favorites, no login
-            needed.
-          </p>
-        </div>
-        <Link href="/submit" className="btn btn-primary min-h-12 text-lg">
-          Submit Your Site
-        </Link>
-      </section>
+          <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="max-w-md text-lg">
+                {DAILY_SLOTS} new indie tools go head to head every day. You pick the winner, no login needed.
+              </p>
+              <p className="mt-4 font-semibold">
+                Voting closes in <Countdown />
+              </p>
+            </div>
+            <Link href="/submit" className="btn bg-gold text-ink hover:bg-gold-deep min-h-12 text-lg">
+              Enter the battle
+            </Link>
+          </div>
+        </section>
+      )}
 
-      <div className="border-line border-y py-4">
+      {showToday && (
+        <section aria-labelledby="today" className="pt-10">
+          <h2 id="today" className="text-2xl font-bold tracking-tight">
+            Today&apos;s battle
+          </h2>
+          <ol className="mt-5 grid gap-3 lg:grid-cols-2">
+            {Array.from({ length: DAILY_SLOTS }, (_, i) =>
+              today[i] ? (
+                <BattleCard
+                  key={today[i].id}
+                  listing={today[i]}
+                  place={1 + today.filter((other) => other.upvotes > today[i].upvotes).length}
+                />
+              ) : (
+                <OpenSpot key={i} number={i + 1} />
+              ),
+            )}
+          </ol>
+        </section>
+      )}
+
+      {winner && (
+        <div className="pt-8">
+          <LastWinner listing={winner} />
+        </div>
+      )}
+
+      {showToday && isEmailConfigured() && (
+        <section aria-labelledby="weekly" className="border-line mt-10 rounded-xl border p-5 sm:p-6">
+          <h2 id="weekly" className="text-xl font-bold tracking-tight">
+            The week&apos;s best tools, by email
+          </h2>
+          <p className="text-muted mt-1 mb-4">The eight most upvoted, once a week. Unsubscribe anytime.</p>
+          <div className="max-w-lg">
+            <EmailForm weekly label="Subscribe" />
+          </div>
+        </section>
+      )}
+
+      {featured.length > 0 && (
+        <section aria-labelledby="featured" className="pt-10">
+          <h2 id="featured" className="text-2xl font-bold tracking-tight">
+            Featured
+          </h2>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((listing) => (
+              <FeaturedCard key={listing.id} listing={listing} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className={`border-line border-y py-4 ${showBoard ? "mt-12" : "mt-8"}`}>
         <form action="/" role="search" className="flex gap-2">
           {category && <input type="hidden" name="category" value={categorySlug(category)} />}
           <input
@@ -125,59 +188,10 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
         </nav>
       </div>
 
-      {showToday && (
-        <section aria-labelledby="today" className="pt-10">
-          <h2 id="today" className="text-2xl font-bold tracking-tight">
-            Today&apos;s Launches
-          </h2>
-          <p className="text-muted border-line mt-1 border-b pb-3">
-            Ranked by upvotes. New ones go live at midnight UTC.
-          </p>
-          <ol className="divide-line divide-y">
-            {today.map((listing, index) => (
-              <LaunchRow key={listing.id} listing={listing} rank={index + 1} />
-            ))}
-          </ol>
-          {slotsLeft > 0 && (
-            <p className="bg-wash mt-4 rounded-xl px-5 py-4">
-              {slotsLeft} of {DAILY_SLOTS} spots left today.{" "}
-              <Link href="/submit" className="font-semibold underline underline-offset-4">
-                Submit your site
-              </Link>
-            </p>
-          )}
-        </section>
-      )}
-
-      {showToday && isEmailConfigured() && (
-        <section aria-labelledby="weekly" className="border-line mt-10 rounded-xl border p-5 sm:p-6">
-          <h2 id="weekly" className="text-xl font-bold tracking-tight">
-            The week&apos;s best tools, by email
-          </h2>
-          <p className="text-muted mt-1 mb-4">The most upvoted launches, once a week. Unsubscribe anytime.</p>
-          <div className="max-w-lg">
-            <EmailForm weekly label="Subscribe" />
-          </div>
-        </section>
-      )}
-
-      {featured.length > 0 && (
-        <section aria-labelledby="featured" className="pt-10">
-          <h2 id="featured" className="text-2xl font-bold tracking-tight">
-            Featured
-          </h2>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((listing) => (
-              <PickCard key={listing.id} listing={listing} />
-            ))}
-          </ul>
-        </section>
-      )}
-
       {(!showToday || launches.listings.length > 0) && (
         <section aria-labelledby="launches" className="pt-10">
           <h2 id="launches" className="text-2xl font-bold tracking-tight wrap-anywhere">
-            {query ? `Results for “${query}”` : "Recent Launches"}
+            {query ? `Results for “${query}”` : "Past battles"}
             {category && ` in ${category}`}
           </h2>
 
@@ -189,7 +203,7 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
                 <p className="text-muted border-line border-b pb-2 text-sm font-medium">{day}</p>
                 <ul className="divide-line divide-y">
                   {listings.map((listing) => (
-                    <LaunchRow key={listing.id} listing={listing} />
+                    <LaunchRow key={listing.id} listing={listing} open={listing.launch_date === utcToday()} />
                   ))}
                 </ul>
               </div>
@@ -234,13 +248,13 @@ function Empty({ filtered, page }: { filtered: boolean; page: number }) {
           ? "Nothing matches that yet. Try another word or category."
           : page > 1
             ? "That's everything."
-            : "No launches yet. Yours could be the first."}
+            : "No battles yet. Yours could be the first tool in."}
       </p>
       <Link
         href={filtered || page > 1 ? "/" : "/submit"}
         className="mt-3 inline-block font-semibold underline underline-offset-4"
       >
-        {filtered || page > 1 ? "See all launches" : "Submit your site"}
+        {filtered || page > 1 ? "Back to today's battle" : "Submit your tool"}
       </Link>
     </div>
   );

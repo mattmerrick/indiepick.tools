@@ -2,8 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 
-const KEY = "indiepick:voted";
-const EVENT = "indiepick:voted-changed";
+const KEY = "eight:voted";
+const EVENT = "eight:voted-changed";
 
 /** Totals from this visit. A listing can be on the page twice, and both buttons must agree. */
 const totals = new Map<string, number>();
@@ -39,11 +39,14 @@ export function UpvoteButton({
   slug,
   name,
   upvotes,
+  open,
   large,
 }: {
   slug: string;
   name: string;
   upvotes: number;
+  /** Voting runs only on the launch day. Afterwards this shows the final count. */
+  open: boolean;
   large?: boolean;
 }) {
   const count = useSyncExternalStore(
@@ -78,6 +81,15 @@ export function UpvoteButton({
     setBusy(false);
   }
 
+  if (!open) {
+    return (
+      <p className={`text-muted shrink-0 text-center text-sm tabular-nums ${large ? "self-center" : "w-13"}`}>
+        <span className={large ? "text-ink font-semibold" : "text-ink block text-base font-semibold"}>{upvotes}</span>{" "}
+        {upvotes === 1 ? "vote" : "votes"}
+      </p>
+    );
+  }
+
   return (
     <div className="relative z-1 shrink-0">
       <button
@@ -85,18 +97,20 @@ export function UpvoteButton({
         onClick={vote}
         aria-pressed={voted}
         aria-disabled={voted || busy}
-        aria-label={`Upvote ${name}, ${count} ${count === 1 ? "vote" : "votes"}`}
+        aria-label={`Vote for ${name}, ${count} ${count === 1 ? "vote" : "votes"}`}
         className={`flex items-center justify-center rounded-lg border font-semibold tabular-nums transition-colors ${
           large ? "min-h-11 gap-2 px-5" : "h-14 w-13 flex-col gap-0.5 text-sm"
-        } ${voted ? "border-pick-deep bg-pick-wash" : "border-line hover:border-ink bg-white"}`}
+        } ${voted ? "border-gold-deep bg-gold-wash" : "border-line hover:border-ink bg-white"}`}
       >
         <UpIcon filled={voted} />
-        {large && <span>{voted ? "Upvoted" : "Upvote"}</span>}
+        {large && <span>{voted ? "Voted" : "Vote"}</span>}
         <span>{count}</span>
       </button>
       <p
         role="status"
-        className={error ? "bg-ink absolute top-full right-0 z-10 mt-2 w-52 rounded-lg px-3 py-2 text-sm text-white" : "sr-only"}
+        className={
+          error ? "bg-ink absolute top-full right-0 z-10 mt-2 w-52 rounded-lg px-3 py-2 text-sm text-white" : "sr-only"
+        }
       >
         {error}
       </p>
@@ -112,7 +126,7 @@ function UpIcon({ filled }: { filled: boolean }) {
         stroke="currentColor"
         strokeWidth="1.750"
         strokeLinejoin="round"
-        className={filled ? "fill-pick" : "fill-none"}
+        className={filled ? "fill-gold" : "fill-none"}
       />
     </svg>
   );

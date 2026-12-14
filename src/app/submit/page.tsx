@@ -7,17 +7,17 @@ import { getUpgradePrice, isStripeConfigured } from "@/lib/stripe";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Submit your site",
-  description: "List your indie website, app or tool on IndiePick. Free with a backlink, or upgrade once.",
+  title: "Submit your tool",
+  description: "Put your indie website, app or tool up against seven others for a day. Free, or skip the line once.",
   alternates: { canonical: "/submit" },
 };
 
 export default async function SubmitPage() {
   return (
     <div className="mx-auto max-w-2xl pt-12">
-      <h1 className="text-4xl font-extrabold tracking-tight">Submit your site</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">Enter the battle</h1>
       <p className="text-muted mt-3 mb-10 text-lg">
-        Paste your URL and we&apos;ll fill in the rest. Using an AI assistant? Point it at{" "}
+        Eight tools a day, 24 hours, one winner. Paste your URL and we&apos;ll fill in the rest. Using an AI assistant? Point it at{" "}
         <a href="/llms.txt" className="text-ink underline underline-offset-4">
           llms.txt
         </a>{" "}

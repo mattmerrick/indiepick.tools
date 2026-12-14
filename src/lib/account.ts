@@ -22,7 +22,7 @@ export interface Account {
 const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
 const sign = (payload: string) =>
-  createHmac("sha256", sha256(`indiepick-user-session:${process.env.SUPABASE_SERVICE_ROLE_KEY}`))
+  createHmac("sha256", sha256(`eight-user-session:${process.env.SUPABASE_SERVICE_ROLE_KEY}`))
     .update(payload)
     .digest("base64url");
 

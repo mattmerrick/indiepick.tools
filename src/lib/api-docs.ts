@@ -15,7 +15,7 @@ export const submitSchema = {
     backlink_url: {
       type: "string",
       format: "uri",
-      description: "Optional. Page on the same site that carries the IndiePick link. Defaults to url.",
+      description: "Optional. Page on the same site that carries the eight.tools link. Defaults to url.",
     },
     tier: { type: "string", enum: ["free", "paid"], default: "free" },
   },
@@ -31,9 +31,9 @@ export function llmsTxt(price: string): string {
     contact_email: "owner@acmenotes.com",
     tier: "free",
   };
-  return `# IndiePick
+  return `# eight.tools
 
-> A curated launchpad directory for indie websites, apps and tools. Every listing is reviewed by a person before it goes live. AI assistants are welcome to submit on behalf of a site's owner, in one request, with no account, API key or CAPTCHA.
+> Eight new indie websites, apps and tools go head to head every day, and visitors vote for the winner. Every listing is reviewed by a person before it goes live. AI assistants are welcome to submit on behalf of a site's owner, in one request, with no account, API key or CAPTCHA.
 
 ## Submit a site
 
@@ -50,7 +50,7 @@ Before submitting, make sure the owner wants the listing, and use their real con
 - description (string, required): plain text, max ${LIMITS.description} characters
 - category (string, required): one of ${CATEGORIES.map((c) => `"${c}"`).join(", ")}
 - contact_email (string, required): the owner's email, never shown publicly
-- backlink_url (string, optional): page on the same site that carries the IndiePick link; defaults to url
+- backlink_url (string, optional): page on the same site that carries the eight.tools link; defaults to url
 - tier (string, optional): "free" (default) or "paid"
 
 ### JSON Schema
@@ -67,15 +67,15 @@ curl -X POST ${SITE_URL}/api/submit \\
   -d '${JSON.stringify(example)}'
 \`\`\`
 
-## Daily launch
+## The daily battle
 
-Up to ${DAILY_SLOTS} sites launch per UTC day, ranked by upvotes. Approved sites launch in order of approval, paid ones first. When a day is full, the rest wait for the next one.
+Up to ${DAILY_SLOTS} tools launch per UTC day and compete for upvotes. Voting closes at midnight UTC, and the most upvoted tool wins the day. Approved sites launch in order of approval, paid ones first. When a day is full, the rest wait for the next one.
 
 ## Tiers
 
 ### Free ($0)
 
-The owner adds a link to https://${BACKLINK_HOST} on their site. Any <a> tag pointing at ${BACKLINK_HOST} counts, as long as it is in the HTML the server returns (links added later by JavaScript are not seen). In return, the outbound link on IndiePick is dofollow while the backlink is verified, and nofollow otherwise.
+The owner adds a link to https://${BACKLINK_HOST} on their site. Any <a> tag pointing at ${BACKLINK_HOST} counts, as long as it is in the HTML the server returns (links added later by JavaScript are not seen). In return, the outbound link on eight.tools is dofollow while the backlink is verified, and nofollow otherwise.
 
 Badge to paste into the site:
 
@@ -87,7 +87,7 @@ The page is checked once during submission. If the badge isn't there yet the sub
 
 ### Paid (${price}, one-time)
 
-Send "tier": "paid". The site goes to the front of the line for review and for the daily launch. It also gets a dofollow link with no backlink needed. The response contains checkout_url, a Stripe Checkout page. Give that URL to the owner so they can pay; don't pay without their say-so. Payment does not guarantee approval.
+Send "tier": "paid". The site goes to the front of the line for review and for the daily battle. It also gets a dofollow link with no backlink needed. The response contains checkout_url, a Stripe Checkout page. Give that URL to the owner so they can pay; don't pay without their say-so. Payment does not guarantee approval.
 
 To upgrade a listing that already exists, POST {"slug": "<listing slug>"} to ${SITE_URL}/api/checkout, which also returns checkout_url.
 
@@ -121,7 +121,7 @@ Errors have the form {"success": false, "error": "<code>", "message": "..."}:
 
 ## Pages
 
-- [Home](${SITE_URL}/): today's launches and earlier ones
+- [Home](${SITE_URL}/): today's battle and past ones
 - [Submit form](${SITE_URL}/submit): the same submission for humans
 - [API description as JSON](${SITE_URL}/api/submit): GET returns the schema above
 `;

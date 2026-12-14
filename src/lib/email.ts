@@ -27,7 +27,7 @@ export async function sendEmails(emails: Email[], idempotencyKey?: string): Prom
 }
 
 export const emailButton = (href: string, label: string) =>
-  `<a href="${escapeHtml(href)}" style="display:inline-block;background:#ffc629;color:#15181c;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px">${escapeHtml(label)}</a>`;
+  `<a href="${escapeHtml(href)}" style="display:inline-block;background:#d4231a;color:#ffffff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px">${escapeHtml(label)}</a>`;
 
 export const emailLayout = (body: string) =>
   `<!doctype html><html lang="en"><body style="margin:0;background:#ffffff;color:#15181c;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif"><div style="max-width:560px;margin:0 auto;padding:32px 20px">${body}</div></body></html>`;

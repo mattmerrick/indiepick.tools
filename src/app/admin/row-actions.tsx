@@ -47,7 +47,7 @@ export function RowActions({
       {pending && running === op ? "Working…" : label}
     </button>
   );
-  const toggle = (on: boolean) => (on ? "bg-pick-wash border border-pick-deep" : "btn-quiet");
+  const toggle = (on: boolean) => (on ? "bg-gold-wash border border-gold-deep" : "btn-quiet");
 
   return (
     <div className="mt-4">

@@ -11,7 +11,7 @@ function resolve(href: string | undefined, base: string): URL | null {
   }
 }
 
-/** True if the HTML has an <a> whose link really goes to IndiePick. */
+/** True if the HTML has an <a> whose link really goes to eight.tools. */
 export function hasBacklink(html: string, pageUrl: string, host = BACKLINK_HOST): boolean {
   return parse(html)
     .querySelectorAll("a[href]")

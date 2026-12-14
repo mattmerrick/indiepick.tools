@@ -82,7 +82,7 @@ async function submit(input: SubmissionInput) {
   }
 
   const message = checkoutUrl
-    ? "Saved. Complete payment at checkout_url to go to the front of the line for review and the daily launch."
+    ? "Saved. Complete payment at checkout_url to go to the front of the line for review and the daily battle."
     : inserted.backlink_verified
       ? "Saved, and your backlink is verified. A person reviews every listing before it goes live, and yours gets a dofollow link for as long as the backlink stays up."
       : "Saved, but we didn't find your backlink yet. Add badge_html to your site and leave it there to get a dofollow link; it is checked again on approval. No need to resubmit.";
@@ -150,7 +150,7 @@ async function duplicate(existing: Submission, input: SubmissionInput) {
     live
       ? "This site is already listed."
       : existing.status === "approved"
-        ? "This site is approved and in line for the daily launch."
+        ? "This site is approved and in line for the daily battle."
         : "This site was already submitted and is waiting for review.",
     {
       slug: existing.slug,
