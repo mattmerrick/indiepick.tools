@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import Link from "next/link";
 import { Analytics } from "@/components/analytics";
+import { DirectoryFootnote } from "@/components/directory-footnote";
 import { LiveCount } from "@/components/live-count";
 import { LogoMark } from "@/components/logo-mark";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
@@ -54,16 +55,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <footer className="border-line text-muted mt-20 border-t">
-          <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-8 text-sm sm:px-6">
-            <p>Every listing is reviewed by a person.</p>
-            <nav aria-label="Footer" className="flex gap-6">
-              <Link href="/submit" className="hover:text-ink underline underline-offset-4">
-                Submit a tool
-              </Link>
-              <a href="/llms.txt" className="hover:text-ink underline underline-offset-4">
-                For AI assistants
-              </a>
-            </nav>
+          <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+            <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm">
+              <p>Every listing is reviewed by a person.</p>
+              <nav aria-label="Footer" className="flex gap-6">
+                <Link href="/submit" className="hover:text-ink underline underline-offset-4">
+                  Submit a tool
+                </Link>
+                <a href="/llms.txt" className="hover:text-ink underline underline-offset-4">
+                  For AI assistants
+                </a>
+              </nav>
+            </div>
+            <DirectoryFootnote />
           </div>
         </footer>
         <Analytics />
