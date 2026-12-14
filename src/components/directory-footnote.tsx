@@ -2,6 +2,16 @@
 
 const FEATURED = [
   {
+    href: "https://twelve.tools",
+    label: "Twelve Tools",
+    badge: {
+      src: "https://twelve.tools/badge0-light.svg",
+      alt: "Featured on Twelve Tools",
+      width: 200,
+      height: 54,
+    },
+  },
+  {
     href: "https://get-seen.live/product/eight-tools",
     label: "get-seen.live",
     badge: {
