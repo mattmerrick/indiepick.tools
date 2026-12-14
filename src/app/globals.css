@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #ffffff;
+  --color-wash: #f4f5f6;
+  --color-ink: #15181c;
+  --color-muted: #5a626c;
+  --color-line: #dfe2e6;
+  --color-field: #868e98;
+  --color-pick: #ffc629;
+  --color-pick-deep: #f2b200;
+  --color-pick-wash: #fff6d9;
+  --color-good: #17693b;
+  --color-bad: #b3261e;
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply bg-pick text-ink hover:bg-pick-deep;
+}
+@utility btn-quiet {
+  @apply border-line hover:border-ink border bg-white;
+}
+@utility field {
+  @apply border-field w-full rounded-lg border bg-white px-3 py-2.5 text-base aria-invalid:border-bad;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
