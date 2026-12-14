@@ -111,7 +111,7 @@ function Row({ row }: { row: Submission }) {
   return (
     <li className="py-6">
       <div className="flex gap-4">
-        <ListingIcon src={row.favicon_url} name={row.name} />
+        <ListingIcon src={row.logo_url ?? row.favicon_url} name={row.name} />
         <div className="min-w-0 flex-1">
           <h2 className="flex flex-wrap items-center gap-2 text-lg leading-snug font-bold wrap-anywhere">
             {row.status === "approved" && row.launch_date ? (
@@ -122,7 +122,7 @@ function Row({ row }: { row: Submission }) {
               row.name
             )}
             {row.priority && (
-              <span className="bg-gold rounded px-1.5 py-0.5 font-sans text-xs font-semibold">Paid Priority</span>
+              <span className="bg-brand-wash text-brand-deep rounded px-1.5 py-0.5 font-sans text-xs font-semibold">Paid Priority</span>
             )}
           </h2>
           <p className="wrap-anywhere">{row.tagline}</p>

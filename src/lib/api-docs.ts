@@ -17,6 +17,10 @@ export const submitSchema = {
       format: "uri",
       description: "Optional. Page on the same site that carries the eight.tools link. Defaults to url.",
     },
+    logo: {
+      type: "string",
+      description: "Optional. PNG, JPG or WebP as a base64 data URL, 300 KB at most. Defaults to the site's favicon.",
+    },
     tier: { type: "string", enum: ["free", "paid"], default: "free" },
   },
 };
@@ -51,6 +55,7 @@ Before submitting, make sure the owner wants the listing, and use their real con
 - category (string, required): one of ${CATEGORIES.map((c) => `"${c}"`).join(", ")}
 - contact_email (string, required): the owner's email, never shown publicly
 - backlink_url (string, optional): page on the same site that carries the eight.tools link; defaults to url
+- logo (string, optional): PNG, JPG or WebP as a base64 data URL, 300 KB at most; defaults to the site's favicon
 - tier (string, optional): "free" (default) or "paid"
 
 ### JSON Schema

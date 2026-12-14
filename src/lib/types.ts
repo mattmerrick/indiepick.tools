@@ -3,7 +3,7 @@ export type Tier = "free" | "paid";
 
 /** What public pages may read. Never add contact_email here. */
 export const PUBLIC_COLUMNS =
-  "id, slug, name, url, domain, tagline, description, category, status, is_paid, is_dofollow, is_featured, favicon_url, og_image_url, upvotes, launch_date";
+  "id, slug, name, url, domain, tagline, description, category, status, is_paid, is_dofollow, is_featured, favicon_url, logo_url, og_image_url, upvotes, launch_date";
 
 export interface PublicListing {
   id: string;
@@ -19,6 +19,8 @@ export interface PublicListing {
   is_dofollow: boolean;
   is_featured: boolean;
   favicon_url: string | null;
+  /** An uploaded logo. Shown instead of the favicon. */
+  logo_url: string | null;
   og_image_url: string | null;
   upvotes: number;
   launch_date: string | null;

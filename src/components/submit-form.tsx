@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { CATEGORIES, DAILY_SLOTS, LIMITS } from "@/lib/config";
 import { BadgeSnippet } from "./badge-snippet";
+import { LogoField } from "./logo-field";
 
 type Result = {
   success: boolean;
@@ -37,19 +38,24 @@ export function SubmitForm({
   const [filling, setFilling] = useState(false);
   const [fillNote, setFillNote] = useState<{ ok: boolean; text: string } | null>(null);
   const lastFill = useRef<Record<string, string>>({});
+  const lastUrl = useRef("");
+  const [favicon, setFavicon] = useState<string | null>(null);
+  const [logo, setLogo] = useState<string | null>(null);
 
   type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
   const fieldNamed = (name: string) => form.current?.elements.namedItem(name) as Control | null;
 
   async function autofill() {
     if (filling) return;
+    const url = fieldNamed("url")?.value.trim() ?? "";
+    lastUrl.current = url;
     setFilling(true);
     setFillNote(null);
     try {
       const response = await fetch("/api/autofill", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: fieldNamed("url")?.value }),
+        body: JSON.stringify({ url }),
       });
       const data = await response.json();
       if (data.success) {
@@ -61,7 +67,11 @@ export function SubmitForm({
           lastFill.current[name] = data.listing[name];
           if (name === "tagline") setTaglineLength(input.value.length);
         }
-        setFillNote({ ok: true, text: "Filled in what we could. Check it, and change anything that's off." });
+        setFavicon(data.logo_url);
+        setFillNote({
+          ok: true,
+          text: "Filled in what we found on your site. Check it, and change anything that's off.",
+        });
       } else {
         setFillNote({ ok: false, text: data.message });
       }
@@ -98,7 +108,7 @@ export function SubmitForm({
       const response = await fetch("/api/submit", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, ...(logo && { logo }) }),
       });
       next = await response.json();
     } catch {
@@ -139,6 +149,11 @@ export function SubmitForm({
             placeholder="https://"
             maxLength={LIMITS.url}
             required
+            onBlur={(event) => {
+              // Fill in as soon as there's an address, but only once for each one.
+              const url = event.target.value.trim();
+              if (url.includes(".") && url !== lastUrl.current) autofill();
+            }}
             onKeyDown={(event) => {
               // Enter on an otherwise empty form means "go", not "submit".
               if (event.key !== "Enter" || fieldNamed("name")?.value) return;
@@ -154,6 +169,7 @@ export function SubmitForm({
       <p role="status" className={fillNote ? `-mt-4 text-sm ${fillNote.ok ? "text-good" : "text-bad"}` : "sr-only"}>
         {fillNote?.text}
       </p>
+      <LogoField favicon={favicon} upload={logo} onUpload={setLogo} error={errors.logo} />
       <Field name="name" label="Name" error={errors.name}>
         <input {...control("name")} maxLength={LIMITS.name} required autoComplete="off" />
       </Field>
@@ -337,7 +353,7 @@ function Tier({
   children: React.ReactNode;
 }) {
   return (
-    <label className="border-field has-checked:border-ink has-checked:bg-gold-wash has-focus-visible:outline-ink flex cursor-pointer gap-3 rounded-lg border p-4 has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+    <label className="border-field has-checked:border-ink has-checked:bg-brand-wash has-focus-visible:outline-ink flex cursor-pointer gap-3 rounded-lg border p-4 has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60">
       <input
         type="radio"
         name="tier"
@@ -362,7 +378,7 @@ function Done({ result, linkSentTo }: { result: Result; linkSentTo: string }) {
     <div role="status" className="space-y-5">
       <h2 className="text-2xl font-bold tracking-tight">Your site is in the review queue</h2>
       {linkSentTo && (
-        <p className="bg-gold-wash rounded-lg px-4 py-3">
+        <p className="bg-brand-wash rounded-lg px-4 py-3">
           We sent a sign-in link to <strong className="wrap-anywhere">{linkSentTo}</strong>. Open it to follow your
           listing. No password needed.
         </p>

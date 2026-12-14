@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmailForm } from "@/components/email-form";
+import { BattleBoard } from "@/components/battle-board";
 import { Countdown } from "@/components/countdown";
-import { BattleCard, FeaturedCard, LastWinner, LaunchRow, OpenSpot } from "@/components/listings";
+import { LiveCount } from "@/components/live-count";
+import { FeaturedCard, LastWinner, LaunchRow } from "@/components/listings";
 import { CATEGORIES, DAILY_SLOTS, categorySlug, parseCategory } from "@/lib/config";
 import { isDbConfigured } from "@/lib/db";
 import { isEmailConfigured } from "@/lib/email";
@@ -80,11 +82,11 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
   return (
     <>
       {showBoard && (
-        <section className="bg-red pt-12 pb-10 text-white shadow-[0_0_0_100vmax_var(--color-red)] [clip-path:inset(0_-100vmax)] sm:pt-16">
+        <section className="bg-brand-wash pt-12 shadow-[0_0_0_100vmax_var(--color-brand-wash)] [clip-path:inset(0_-100vmax)] sm:pt-16">
           <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">
-            <span className="text-gold">{DAILY_SLOTS}</span> tools. <span className="text-gold">24</span> hours.{" "}
+            <span className="text-brand">{DAILY_SLOTS}</span> tools. <span className="text-brand">24</span> hours.{" "}
             <span className="whitespace-nowrap">
-              <span className="text-gold">1</span> winner.
+              <span className="text-brand">1</span> winner.
             </span>
           </h1>
           <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -92,14 +94,16 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
               <p className="max-w-md text-lg">
                 {DAILY_SLOTS} new indie tools go head to head every day. You pick the winner, no login needed.
               </p>
-              <p className="mt-4 font-semibold">
-                Voting closes in <Countdown />
+              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold">
+                <Countdown />
+                <LiveCount className="flex md:hidden" />
               </p>
             </div>
-            <Link href="/submit" className="btn bg-gold text-ink hover:bg-gold-deep min-h-12 text-lg">
+            <Link href="/submit" className="btn btn-primary min-h-12 text-lg">
               Enter the battle
             </Link>
           </div>
+          <img src="/lineup.svg" alt="" width={1200} height={190} className="mt-10 h-auto w-full" />
         </section>
       )}
 
@@ -108,19 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Search }) {
           <h2 id="today" className="text-2xl font-bold tracking-tight">
             Today&apos;s battle
           </h2>
-          <ol className="mt-5 grid gap-3 lg:grid-cols-2">
-            {Array.from({ length: DAILY_SLOTS }, (_, i) =>
-              today[i] ? (
-                <BattleCard
-                  key={today[i].id}
-                  listing={today[i]}
-                  place={1 + today.filter((other) => other.upvotes > today[i].upvotes).length}
-                />
-              ) : (
-                <OpenSpot key={i} number={i + 1} />
-              ),
-            )}
-          </ol>
+          <BattleBoard listings={today} slots={DAILY_SLOTS} />
         </section>
       )}
 

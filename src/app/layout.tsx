@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import Link from "next/link";
+import { Analytics } from "@/components/analytics";
+import { LiveCount } from "@/components/live-count";
 import { LogoMark } from "@/components/logo-mark";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import "./globals.css";
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: 8 new tools, one winner, every day`, template: `%s | ${SITE_NAME}` },
   description,
   openGraph: { siteName: SITE_NAME, type: "website", description },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {SITE_NAME}
             </Link>
             <div className="flex items-center gap-4 sm:gap-6">
+              <LiveCount className="hidden md:flex" />
               <Link href="/account" className="py-2 text-sm font-medium hover:underline underline-offset-4">
                 Account
               </Link>
@@ -62,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

@@ -28,6 +28,7 @@ export function Countdown() {
   const part = (value: number) => String(Math.floor(value)).padStart(2, "0");
   return (
     <span role="timer" className="tabular-nums">
+      {left !== null && left <= 3600 ? "Final hour! " : "Voting closes in "}
       {left === null ? "--:--:--" : `${part(left / 3600)}:${part((left % 3600) / 60)}:${part(left % 60)}`}
     </span>
   );

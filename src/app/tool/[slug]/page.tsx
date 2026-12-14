@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `/tool/${listing.slug}`,
-      ...(listing.og_image_url && { images: [listing.og_image_url] }),
+      images: [listing.og_image_url ?? "/opengraph-image.png"],
     },
   };
 }
@@ -55,18 +55,18 @@ export default async function ToolPage({ params, searchParams }: Props) {
       </Link>
 
       {payment === "success" && !listing.is_paid && (
-        <p role="status" className="bg-gold-wash mt-6 rounded-lg px-4 py-3">
+        <p role="status" className="bg-brand-wash mt-6 rounded-lg px-4 py-3">
           Thanks! Once Stripe confirms the payment, the upgrade shows up here. That usually takes less than a minute.
         </p>
       )}
       {payment === "success" && listing.is_paid && (
-        <p role="status" className="bg-gold-wash mt-6 rounded-lg px-4 py-3">
+        <p role="status" className="bg-brand-wash mt-6 rounded-lg px-4 py-3">
           Payment received. This listing now has a dofollow link, and the backlink is optional.
         </p>
       )}
 
       <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
-        <ListingIcon src={listing.favicon_url} name={listing.name} className="size-16" />
+        <ListingIcon src={listing.logo_url ?? listing.favicon_url} name={listing.name} className="size-16" />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
             {listing.name}

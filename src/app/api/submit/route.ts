@@ -4,6 +4,7 @@ import { BADGE_HTML, SITE_URL } from "@/lib/config";
 import { db, isDbConfigured } from "@/lib/db";
 import { apiError, readJson } from "@/lib/http";
 import { inspectSite } from "@/lib/inspect";
+import { deleteLogo, saveLogo } from "@/lib/logo";
 import { clientIpHash, withinRateLimit } from "@/lib/rate-limit";
 import { createUpgradeCheckout, getUpgradePrice, isStripeConfigured } from "@/lib/stripe";
 import type { Submission } from "@/lib/types";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const PER_HOUR = 10;
+const MAX_BODY = 450_000; // room for a logo as base64
 
 export async function GET() {
   return NextResponse.json({
@@ -27,7 +29,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const body = await readJson(request);
+  const body = await readJson(request, MAX_BODY);
   if (body === undefined) {
     return apiError(400, "invalid_json", "Send a JSON object with Content-Type: application/json.", {
       docs: `${SITE_URL}/llms.txt`,
@@ -61,8 +63,11 @@ async function submit(input: SubmissionInput) {
   if (existing) return duplicate(existing, input);
 
   const inspection = await inspectSite(input.url, input.backlink_url);
-  const inserted = await insertSubmission({ ...input, ...inspection });
+  const { logo, ...fields } = input;
+  const logo_url = logo && (await saveLogo(logo));
+  const inserted = await insertSubmission({ ...fields, ...inspection, logo_url });
   if (!inserted) {
+    await deleteLogo(logo_url);
     // Someone submitted the same site while we were fetching it.
     const winner = await findActive(input.domain);
     if (winner) return duplicate(winner, input);
@@ -77,6 +82,7 @@ async function submit(input: SubmissionInput) {
       console.error("Checkout failed", error);
       // Free the domain again, so the same request can simply be retried.
       await db().from("submissions").delete().eq("id", inserted.id);
+      await deleteLogo(logo_url);
       return apiError(502, "payments_unavailable", "We couldn't start checkout. Nothing was saved, so please retry.");
     }
   }
@@ -118,12 +124,16 @@ async function findActive(domain: string): Promise<Submission | null> {
 
 /** Returns null when the domain was taken in the meantime. */
 async function insertSubmission(
-  row: SubmissionInput & Awaited<ReturnType<typeof inspectSite>>,
+  row: Omit<SubmissionInput, "logo"> & Awaited<ReturnType<typeof inspectSite>> & { logo_url: string | null },
 ): Promise<Submission | null> {
   const base = slugify(row.name, row.domain);
   for (let attempt = 0; attempt < 5; attempt++) {
     const slug = attempt === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
-    const { data, error } = await db().from("submissions").insert({ ...row, slug }).select("*").single();
+    const { data, error } = await db()
+      .from("submissions")
+      .insert({ ...row, slug })
+      .select("*")
+      .single();
     if (!error) return data as Submission;
     if (error.code !== "23505") throw new Error(error.message);
     if (error.message.includes("active_domain")) return null;

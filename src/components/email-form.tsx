@@ -27,7 +27,7 @@ export function EmailForm({ weekly, label }: { weekly: boolean; label: string })
 
   if (result?.success) {
     return (
-      <p role="status" className="bg-gold-wash rounded-lg px-4 py-3">
+      <p role="status" className="bg-brand-wash rounded-lg px-4 py-3">
         {result.message} {weekly && "Open it to confirm your subscription."}
       </p>
     );

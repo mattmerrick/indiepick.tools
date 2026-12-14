@@ -36,7 +36,7 @@ export function renderWeekly(tools: WeeklyTool[], siteUrl: string, unsubscribeUr
 
   return {
     subject,
-    html: `<h1 style="font-size:26px;line-height:1.2;margin:0 0 8px">Best of ${SITE_NAME} this week</h1><p style="margin:0 0 16px;color:#5a626c">The ${count} you upvoted most.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows}</table><p style="margin:24px 0"><a href="${siteUrl}" style="display:inline-block;background:#d4231a;color:#ffffff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px">Vote in today's battle</a></p><p style="color:#5a626c;font-size:13px">${footer} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#5a626c">Unsubscribe</a><br>${escapeHtml(postalAddress)}</p>`,
+    html: `<h1 style="font-size:26px;line-height:1.2;margin:0 0 8px">Best of ${SITE_NAME} this week</h1><p style="margin:0 0 16px;color:#5a626c">The ${count} you upvoted most.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows}</table><p style="margin:24px 0"><a href="${siteUrl}" style="display:inline-block;background:#1b62f0;color:#ffffff;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px">Vote in today's battle</a></p><p style="color:#5a626c;font-size:13px">${footer} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#5a626c">Unsubscribe</a><br>${escapeHtml(postalAddress)}</p>`,
     text: `Best of ${SITE_NAME} this week\n\n${tools
       .map((tool, i) => `${i + 1}. ${tool.name}: ${tool.tagline}\n${siteUrl}/tool/${tool.slug}`)
       .join("\n\n")}\n\n${footer}\nUnsubscribe: ${unsubscribeUrl}\n${postalAddress}`,

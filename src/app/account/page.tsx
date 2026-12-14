@@ -50,7 +50,7 @@ export default async function AccountPage() {
         <ul className="divide-line border-line mt-8 divide-y border-y">
           {rows.map((row) => (
             <li key={row.id} className="flex gap-4 py-5">
-              <ListingIcon src={row.favicon_url} name={row.name} />
+              <ListingIcon src={row.logo_url ?? row.favicon_url} name={row.name} />
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg leading-snug font-bold wrap-anywhere">
                   {row.status === "approved" && row.launch_date ? (

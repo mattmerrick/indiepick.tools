@@ -7,11 +7,9 @@
   --color-muted: #5a626c;
   --color-line: #dfe2e6;
   --color-field: #868e98;
-  --color-red: #d4231a;
-  --color-red-deep: #b01a12;
-  --color-gold: #ffc629;
-  --color-gold-deep: #f2b200;
-  --color-gold-wash: #fff6d9;
+  --color-brand: #1b62f0;
+  --color-brand-deep: #134bc0;
+  --color-brand-wash: #ebf2ff;
   --color-good: #17693b;
   --color-bad: #a3160c;
 
@@ -46,7 +44,7 @@
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold whitespace-nowrap transition-colors disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply bg-red hover:bg-red-deep text-white;
+  @apply bg-brand hover:bg-brand-deep text-white;
 }
 @utility btn-quiet {
   @apply border-line hover:border-ink border bg-white;

@@ -32,7 +32,10 @@ export function ListingIcon({
   const box = `${className} border-line shrink-0 overflow-hidden rounded-xl border bg-white`;
   if (!src || failed) {
     return (
-      <span aria-hidden="true" className={`${box} bg-wash! text-ink font-display grid place-items-center text-lg font-bold`}>
+      <span
+        aria-hidden="true"
+        className={`${box} bg-wash! text-ink font-display grid place-items-center text-lg font-bold`}
+      >
         {[...name][0]?.toUpperCase()}
       </span>
     );

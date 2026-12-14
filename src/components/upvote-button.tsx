@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { refreshLive, setVotes, useLive } from "./live-store";
+import { humanToken } from "./turnstile";
 
 const KEY = "eight:voted";
 const EVENT = "eight:voted-changed";
-
-/** Totals from this visit. A listing can be on the page twice, and both buttons must agree. */
-const totals = new Map<string, number>();
 
 /** Remembers votes for display only. The server decides what counts. */
 function readVotes(): string {
@@ -49,11 +48,7 @@ export function UpvoteButton({
   open: boolean;
   large?: boolean;
 }) {
-  const count = useSyncExternalStore(
-    subscribe,
-    () => Math.max(upvotes, totals.get(slug) ?? 0),
-    () => upvotes,
-  );
+  const count = Math.max(upvotes, useLive().votes[slug] ?? 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const voted = useSyncExternalStore(subscribe, readVotes, () => "")
@@ -68,12 +63,14 @@ export function UpvoteButton({
       const response = await fetch("/api/upvote", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify({ slug, token: await humanToken() }),
       });
       const result = await response.json();
-      if (typeof result.upvotes === "number") totals.set(slug, result.upvotes);
-      if (result.success) rememberVote(slug);
-      else setError(result.message);
+      if (typeof result.upvotes === "number") setVotes(slug, result.upvotes);
+      if (result.success) {
+        rememberVote(slug);
+        refreshLive();
+      } else setError(result.message);
       window.dispatchEvent(new Event(EVENT));
     } catch {
       setError("Your vote didn't go through. Try again.");
@@ -100,7 +97,7 @@ export function UpvoteButton({
         aria-label={`Vote for ${name}, ${count} ${count === 1 ? "vote" : "votes"}`}
         className={`flex items-center justify-center rounded-lg border font-semibold tabular-nums transition-colors ${
           large ? "min-h-11 gap-2 px-5" : "h-14 w-13 flex-col gap-0.5 text-sm"
-        } ${voted ? "border-gold-deep bg-gold-wash" : "border-line hover:border-ink bg-white"}`}
+        } ${voted ? "border-brand bg-brand-wash" : "border-line hover:border-ink bg-white"}`}
       >
         <UpIcon filled={voted} />
         {large && <span>{voted ? "Voted" : "Vote"}</span>}
@@ -126,7 +123,7 @@ function UpIcon({ filled }: { filled: boolean }) {
         stroke="currentColor"
         strokeWidth="1.750"
         strokeLinejoin="round"
-        className={filled ? "fill-gold" : "fill-none"}
+        className={filled ? "fill-brand" : "fill-none"}
       />
     </svg>
   );

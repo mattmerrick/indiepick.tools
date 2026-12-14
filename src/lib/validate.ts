@@ -2,6 +2,12 @@ import ipaddr from "ipaddr.js";
 import { CATEGORIES, LIMITS, parseCategory, type Category } from "./config";
 import type { Tier } from "./types";
 
+/** An uploaded logo, already decoded. */
+export interface Logo {
+  type: "image/png" | "image/webp" | "image/jpeg";
+  bytes: Buffer;
+}
+
 export interface SubmissionInput {
   name: string;
   url: string;
@@ -12,6 +18,7 @@ export interface SubmissionInput {
   contact_email: string;
   backlink_url: string;
   tier: Tier;
+  logo: Logo | null;
 }
 
 export type FieldErrors = Record<string, string>;
@@ -31,7 +38,11 @@ const SHARED_HOSTS = new Set([
   "gumroad.com",
 ]);
 
-const bareHost = (host: string) => host.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+const bareHost = (host: string) =>
+  host
+    .toLowerCase()
+    .replace(/\.$/, "")
+    .replace(/^www\./, "");
 
 /** Returns the address in lower case, so one person is always one account. */
 export function parseEmail(value: unknown): string | null {
@@ -77,6 +88,22 @@ export function isSameSite(site: URL, backlink: URL): boolean {
   return a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`) || SHARED_HOSTS.has(a);
 }
 
+export const MAX_LOGO_BYTES = 300 * 1024;
+
+/** Reads a base64 data URL. The type comes from the bytes, not from what the sender claims. */
+export function parseLogo(value: unknown): Logo | null {
+  const base64 =
+    typeof value === "string" ? /^data:image\/[a-z+.-]+;base64,([A-Za-z0-9+/]+=*)$/.exec(value)?.[1] : null;
+  if (!base64) return null;
+  const bytes = Buffer.from(base64, "base64");
+  if (bytes.length > MAX_LOGO_BYTES) return null;
+  const head = bytes.toString("latin1", 0, 12);
+  if (head.startsWith("\x89PNG\r\n\x1a\n")) return { type: "image/png", bytes };
+  if (head.startsWith("RIFF") && head.endsWith("WEBP")) return { type: "image/webp", bytes };
+  if (head.startsWith("\xff\xd8\xff")) return { type: "image/jpeg", bytes };
+  return null;
+}
+
 const CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 
 export function validateSubmission(
@@ -115,6 +142,9 @@ export function validateSubmission(
   const tier = input.tier === undefined || input.tier === null || input.tier === "" ? "free" : input.tier;
   if (tier !== "free" && tier !== "paid") fields.tier = 'Must be "free" or "paid".';
 
+  const logo = parseLogo(input.logo);
+  if (input.logo && !logo) fields.logo = "Must be a PNG, JPG or WebP image as a base64 data URL, 300 KB at most.";
+
   let backlink = url;
   if (typeof input.backlink_url === "string" ? input.backlink_url.trim() : input.backlink_url != null) {
     backlink = parsePublicUrl(input.backlink_url);
@@ -135,6 +165,7 @@ export function validateSubmission(
       contact_email: email,
       backlink_url: backlink.href,
       tier: tier as Tier,
+      logo,
     },
   };
 }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clip, describePage, guessFromPage } from "./page-text";
+import { looksAutomated, networkOf } from "./network";
+import { clip, guessCategory, guessFromPage } from "./page-text";
+import { MAX_LOGO_BYTES, parseLogo } from "./validate";
 import { addDays, issueDate, renderWeekly } from "./weekly";
 
 test("guesses a listing from page metadata", () => {
@@ -15,9 +17,20 @@ test("guesses a listing from page metadata", () => {
   assert.equal(guessFromPage("", "https://www.acme.com/").name, "acme.com");
 });
 
-test("page text leaves out scripts", () => {
-  const text = describePage("<body><script>var secret=1</script><p>Hello</p></body>");
-  assert.ok(text.includes("Hello") && !text.includes("secret"));
+test("guesses a category, or leaves it open", () => {
+  assert.equal(guessCategory("An open-source CSS framework for developers"), "Dev Tools");
+  assert.equal(guessCategory("Write better emails with AI"), "AI");
+  assert.equal(guessCategory("Said the captain, again"), "");
+});
+
+test("reads logos by their bytes, not their label", () => {
+  const url = (bytes: Buffer, type = "image/png") => `data:${type};base64,${bytes.toString("base64")}`;
+  const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(8)]);
+  assert.equal(parseLogo(url(png, "image/jpeg"))?.type, "image/png");
+  assert.equal(parseLogo(url(Buffer.from("<svg onload=alert(1)>"), "image/svg+xml")), null);
+  assert.equal(parseLogo(url(Buffer.from("<html>"))), null);
+  assert.equal(parseLogo(url(Buffer.concat([png, Buffer.alloc(MAX_LOGO_BYTES)]))), null);
+  assert.equal(parseLogo("https://example.com/logo.png"), null);
 });
 
 test("clips at a word and never over the limit", () => {
@@ -42,4 +55,19 @@ test("the weekly email escapes listing text and can be unsubscribed from", () =>
   );
   assert.ok(!html.includes("<img"));
   for (const body of [html, text]) assert.ok(body.includes("unsubscribe?token=t") && body.includes("1 Main St"));
+});
+
+test("an IPv6 connection counts as one network", () => {
+  assert.equal(networkOf("2001:db8:1:2:aaaa::1"), networkOf("2001:db8:1:2:bbbb:cccc::9"));
+  assert.notEqual(networkOf("2001:db8:1:2::1"), networkOf("2001:db8:1:3::1"));
+  assert.equal(networkOf("::ffff:1.2.3.4"), "1.2.3.4");
+  assert.equal(networkOf("nonsense"), "unknown");
+});
+
+test("spots scripts but not browsers", () => {
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+  assert.equal(looksAutomated(chrome), false);
+  for (const agent of [null, "", "curl/8.0", "python-requests/2", chrome.replace("Chrome", "HeadlessChrome")]) {
+    assert.equal(looksAutomated(agent), true);
+  }
 });

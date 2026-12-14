@@ -8,6 +8,7 @@ import { db, isDbConfigured } from "@/lib/db";
 import { dofollowAfterCheck } from "@/lib/dofollow";
 import { inspectSite } from "@/lib/inspect";
 import { fillDailyLaunch } from "@/lib/listings";
+import { deleteLogo } from "@/lib/logo";
 import { clientIpHash, withinRateLimit } from "@/lib/rate-limit";
 import type { Submission } from "@/lib/types";
 
@@ -86,6 +87,7 @@ export async function moderate(id: string, op: ModerationOp): Promise<string | n
       break;
     case "delete":
       ({ error } = await table.delete().eq("id", id));
+      if (!error) await deleteLogo(row.logo_url);
       break;
     default:
       return "Unknown action.";
