@@ -32,6 +32,7 @@ Standard listing copy:
 | SmartBizTools | Submitted | 2–6 week review |
 | Founderhood | Pending | United States; review in 1–2 days |
 | PromoteIndex | **Live** | https://promoteindex.com/p/eight-tools |
+| Twelve Tools | **Queued** | Free plan; in review queue — verify after footer badge deploys at https://www.twelve.tools/submit-your-tool |
 
 ### Blocked (needs login or missing fields)
 
@@ -40,3 +41,5 @@ AI Indigo, JunkStartups, JustHunt, SOTA.cc, Launchpad.ms, Open Launch, aat.ee, B
 ### Footer badges
 
 Directories that benefit from a homepage backlink or badge are in `src/components/directory-footnote.tsx`.
+
+**Twelve Tools badge** (any one works): `<a href="https://twelve.tools" target="_blank"><img src="https://twelve.tools/badge0-light.svg" alt="Featured on Twelve Tools" width="200" height="54"></a>`
